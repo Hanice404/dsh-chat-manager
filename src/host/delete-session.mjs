@@ -100,12 +100,27 @@ const pathExists = async (path) => {
 // single-writer persistence ownership excludes host resume/create operations.
 const pendingByBackend = new WeakMap()
 
+/**
+ * Resolve the current transcript path. DSH 0.3 moved the authoritative location into the
+ * stat() snapshot and stopped declaring resolveCurrentLog() on the persistence seam, so read
+ * the snapshot first and keep the older call as a fallback for hosts that still expose it.
+ */
+const currentLogPath = async (persistence, sessionId, snapshot) => {
+  if (snapshot?.location?.kind === 'jsonl' && typeof snapshot.location.path === 'string') {
+    return snapshot.location.path
+  }
+  if (typeof persistence.resolveCurrentLog === 'function') {
+    return await persistence.resolveCurrentLog(sessionId)
+  }
+  return undefined
+}
+
 /** Permanently delete only an unloaded, current-format JSONL session. */
 export async function deleteSessionSafely(deps, { sessionRoot, sessionId, expectedArchived = true }) {
   const persistence = deps.sessionPersistence
-  if (persistence?.name !== 'session-persistence-jsonl'
-    || typeof persistence.open !== 'function' || typeof persistence.stat !== 'function'
-    || typeof persistence.resolveCurrentLog !== 'function') {
+  // The seam no longer guarantees a backend name; a named backend must still be the JSONL one.
+  if ((persistence?.name !== undefined && persistence.name !== 'session-persistence-jsonl')
+    || typeof persistence?.open !== 'function' || typeof persistence?.stat !== 'function') {
     return failure('unsupported-backend', '当前存储不支持经过验证的 JSONL 独占写入句柄。')
   }
   let pending = pendingByBackend.get(persistence)
@@ -187,7 +202,7 @@ async function deleteReservedSession(deps, { sessionRoot, sessionId, expectedArc
   if (before.formatStatus !== 'current') return failure('unsupported-format', '只支持当前格式的会话；不会为了删除而迁移会话。')
   const header = before.header
   if (header?.id !== sessionId) return failure('unsafe-location', '会话存储身份未通过校验。')
-  const transcript = await persistence.resolveCurrentLog(sessionId)
+  const transcript = await currentLogPath(persistence, sessionId, before)
   const paths = locationPaths(sessionRoot, { kind: 'jsonl', path: transcript })
   if (paths === undefined || (before.location !== undefined
     && (before.location.kind !== 'jsonl' || typeof before.location.path !== 'string' || resolve(before.location.path) !== paths.transcript))) {
@@ -207,7 +222,7 @@ async function deleteReservedSession(deps, { sessionRoot, sessionId, expectedArc
     return failure('storage-state-unknown', '无法取得该会话的独占写入权限，未删除任何内容。')
   }
   const after = await persistence.stat(sessionId)
-  const currentPath = await persistence.resolveCurrentLog(sessionId)
+  const currentPath = await currentLogPath(persistence, sessionId, after)
   if (after?.formatStatus !== 'current' || !sameHeader(header, after.header)
     || !sameHeader(header, handle.header) || currentPath !== transcript
     || (before.revision !== undefined && !Object.is(before.revision, after.revision))) {
@@ -314,11 +329,32 @@ export function sameOriginRequest(req) {
  * Return true only for admission; preserve the Host's 401/403 rejection status for the HTTP boundary.
  */
 export function hostRequestFence(connection) {
-  if (typeof connection?.requestRejection !== 'function') return () => false
-  return req => {
-    const rejection = connection.requestRejection(req)
-    return rejection === undefined ? true : rejection
+  // DSH 0.3 replaced requestRejection(req) with admit(request): { peer } | { rejection }.
+  if (typeof connection?.admit === 'function') {
+    return req => {
+      let admission
+      try {
+        admission = connection.admit({
+          headers: req.headers,
+          method: typeof req.method === 'string' ? req.method : undefined,
+          url: typeof req.url === 'string' ? req.url : undefined,
+          socket: req.socket === undefined || req.socket === null ? undefined : { destroyed: req.socket.destroyed === true },
+        })
+      } catch {
+        return false
+      }
+      if (admission === undefined || admission === null) return false
+      if (typeof admission.rejection === 'number') return admission.rejection
+      return admission.peer === undefined || admission.peer === null ? false : true
+    }
   }
+  if (typeof connection?.requestRejection === 'function') {
+    return req => {
+      const rejection = connection.requestRejection(req)
+      return rejection === undefined ? true : rejection
+    }
+  }
+  return () => false
 }
 
 export function createDeleteRequestHandler({ deleteSession, isTrustedRequest = () => false }) {
