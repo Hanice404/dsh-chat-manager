@@ -1,10 +1,11 @@
 {
   "releaseTargets": [
+    "0.3.0-rc.3",
     "0.2.2-rc.5",
     "0.2.2-rc.4",
     "0.2.2-rc.3"
   ],
-  "latestTested": "0.2.2-rc.5",
+  "latestTested": "0.3.0-rc.3",
   "upstream": [
     {
       "version": "0.2.2-rc.5",

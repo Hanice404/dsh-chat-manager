@@ -1,3 +1,20 @@
+# Fork build 2.1.2 — 2.1.x 线适配 DSH 0.3.0-rc.3
+
+基线：fork `main` 的 2.1.1（macOS / DSH 0.2.2-rc.5 上做的「归档清理…」overlay 面板与 hook 转发修复）。
+本机 DSH 0.3.0-rc.3 / Cordis 4.2.1 上做 0.3 兼容移植：
+
+- **宿主**：`src/` 换成 2.0.7 已验证的 0.3 适配（`connection.admit()` 门禁 + `currentLogPath()`），其余与 2.1.1 一致。
+- **客户端**：0.3 已移除 `ctx.contextMenus` 服务 —— 把 2.1.1 注册在 `contextMenus.register` 的两项
+  （「归档清理…」打开 overlay 面板；「永久删除」带 `archived` 标记）改挂到仍保留的
+  `sidebar.workspaces.session.menu.item` 列表 slot（两个条目 id：`dsh-chat-manager.archive-cleanup` order 490、
+  `dsh-chat-manager.delete` order 500），`inject` 去掉 `contextMenus`。
+- **`sessions.refresh()`**：0.3 客户端服务无此方法，存在才调用。
+- **元数据**：`2.1.2`；`engines.dsh` `^0.3.0-rc.3`；cordis peer `4.2.1`；7 个 `dsh-client-*` peer `0.3.0-rc.3`；
+  `compatibility.json` 增加 `0.3.0-rc.3` 并设为 `latestTested`。overlay 面板（`shell.overlay`）、
+  `settings.section` 页面与 `PanelBoundary` 错误边界保持 2.1.1 原样。
+
+---
+
 # Fork build 2.1.1 — macOS / DSH 0.2.2-rc.5 兼容改造
 
 ## 基线
