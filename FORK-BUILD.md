@@ -1,3 +1,29 @@
+# Fork build 2.1.3 — 2.1.x 线适配 DSH 0.4.0-rc.1
+
+基线：fork `main` 的 2.1.2（2.1.x 功能 + DSH 0.3.0-rc.3 适配）。
+本机 DSH 0.4.0-rc.1 / Cordis 4.3.0 上的兼容处理：
+
+- 阻断原因仅为清单声明：`engines.dsh` 仍为 `^0.3.0-rc.3`（0.4.0-rc.1 被拒，bundle 无 rows，插件路由 405）。
+- 已对 0.4.0-rc.1 逐项核对插件使用的接口（升级指南 + `cordis_inspect` + asar 内源码）：
+  - 宿主：`connection.admit()` / `PeerAdmission` 未变；`sessionPersistence` 的
+    `stat`（含 `formatStatus`、`location.path`）/`open('write')`/`config.root`/`resolveCurrentLog` 仍在；
+    `workspaceRegistry.archivedSessionIds` / `unarchiveSession` / `unpinSession` 仍在；
+    `sessions.get`、`agents.get`、`webServer.register({kind:'exact'})`、`sessionQuery.searchSessions` /
+    `filterEvents`、`workspace/session-activity` waterfall 均在。
+  - 0.4 新增的 `SessionPersistence.capabilities()`/`reserveDeletion()`/`workspaceRegistry.deleteSession()`
+    是可选新 API，插件不调用，不受影响。
+  - 0.4 把侧边栏内容搜索迁到 `ctx.sessionSearch`，但 `sessionQuery.searchSessions` 仍由
+    `session-query-sqlite` 实现（`openAt` 默认 `startup`）；禁用时插件回退 `filterEvents` 仍可用。
+  - 客户端：`sidebar.workspaces.session.menu.item` slot 契约与 `useMenuOpenState`/`useWorkspaces`
+    相同；`shell.overlay` / `settings.section` 仍在；`ui.MenuItemButton`/`Modal`/`Button`/
+    `IconTrashOutlineRegular` 仍导出；`sessions` 客户端服务仍无 `refresh()`（插件已做存在性判断）。
+- 元数据：`2.1.3`；`engines.dsh` `^0.4.0-rc.1`；`@deepseek-ai/cordis` peer `4.3.0`；
+  8 个 `@deepseek-ai/dsh-client-*` peer `0.4.0-rc.1`；`compatibility.json` 增加 `0.4.0-rc.1`
+  并设为 `latestTested`；README 安装版本同步为 `2.1.3`。
+- `src/` 与 `lib/client.js` 与 2.1.2 逐字节一致（无运行逻辑改动）。
+
+---
+
 # Fork build 2.1.2 — 2.1.x 线适配 DSH 0.3.0-rc.3
 
 基线：fork `main` 的 2.1.1（macOS / DSH 0.2.2-rc.5 上做的「归档清理…」overlay 面板与 hook 转发修复）。
