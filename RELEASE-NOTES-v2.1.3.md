@@ -9,7 +9,7 @@
 - `version`：`2.1.2` → **`2.1.3`**
 - `engines.dsh`：`^0.3.0-rc.3` → **`^0.4.0-rc.1`**
 - `@deepseek-ai/cordis` peer：`4.2.1` → **`4.3.0`**
-- 8 个 `@deepseek-ai/dsh-client-*` peer：`0.3.0-rc.3` → **`0.4.0-rc.1`**
+- 7 个 `@deepseek-ai/dsh-client-*` peer：`0.3.0-rc.3` → **`0.4.0-rc.1`**
 - `compatibility.json`：`releaseTargets` 增加 `0.4.0-rc.1`，`latestTested` 改为 `0.4.0-rc.1`
 - `README.md` / `README.en.md` 安装版本改为 `2.1.3`；`FORK-BUILD.md` 增补 0.4 核对记录
 - `src/`（4 个文件）与 `lib/client.js` 与 2.1.2 逐字节一致
@@ -80,7 +80,7 @@ Changes (metadata and docs only; runtime code unchanged):
 - `version` `2.1.2` → **`2.1.3`**
 - `engines.dsh` `^0.3.0-rc.3` → **`^0.4.0-rc.1`**
 - `@deepseek-ai/cordis` peer `4.2.1` → **`4.3.0`**
-- the eight `@deepseek-ai/dsh-client-*` peers `0.3.0-rc.3` → **`0.4.0-rc.1`**
+- the seven `@deepseek-ai/dsh-client-*` peers `0.3.0-rc.3` → **`0.4.0-rc.1`**
 - `compatibility.json`: `releaseTargets` adds `0.4.0-rc.1`, `latestTested` becomes `0.4.0-rc.1`
 - README install specs updated to `2.1.3`; `FORK-BUILD.md` records the 0.4 review
 - all four `src/` files and `lib/client.js` are byte-identical to 2.1.2

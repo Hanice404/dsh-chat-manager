@@ -18,7 +18,7 @@
     相同；`shell.overlay` / `settings.section` 仍在；`ui.MenuItemButton`/`Modal`/`Button`/
     `IconTrashOutlineRegular` 仍导出；`sessions` 客户端服务仍无 `refresh()`（插件已做存在性判断）。
 - 元数据：`2.1.3`；`engines.dsh` `^0.4.0-rc.1`；`@deepseek-ai/cordis` peer `4.3.0`；
-  8 个 `@deepseek-ai/dsh-client-*` peer `0.4.0-rc.1`；`compatibility.json` 增加 `0.4.0-rc.1`
+  7 个 `@deepseek-ai/dsh-client-*` peer `0.4.0-rc.1`；`compatibility.json` 增加 `0.4.0-rc.1`
   并设为 `latestTested`；README 安装版本同步为 `2.1.3`。
 - `src/` 与 `lib/client.js` 与 2.1.2 逐字节一致（无运行逻辑改动）。
 
